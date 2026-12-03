@@ -1,0 +1,97 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h2 class="h4 mb-0">Produits</h2>
+    <small class="text-muted">Catalogue MySQL — endpoints <code>/product</code></small>
+  </div>
+  <button class="btn btn-primary" (click)="openCreate()">+ Nouveau produit</button>
+</div>
+
+<div *ngIf="error" class="alert alert-danger py-2">{{ error }}</div>
+<div *ngIf="success" class="alert alert-success py-2">{{ success }}</div>
+
+<div class="card shadow-sm mb-3" *ngIf="showForm">
+  <div class="card-header fw-semibold">
+    {{ editingId != null ? 'Modifier le produit #' + editingId : 'Nouveau produit' }}
+  </div>
+  <div class="card-body">
+    <form (ngSubmit)="save()">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Nom</label>
+          <input class="form-control" name="nom" [(ngModel)]="form.nom" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Prix (DT)</label>
+          <input type="number" min="0" step="0.01" class="form-control" name="prix" [(ngModel)]="form.prix" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Quantité</label>
+          <input type="number" min="0" class="form-control" name="qte" [(ngModel)]="form.qte" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Catégorie</label>
+          <select class="form-select" name="categorieId" [(ngModel)]="form.categorieId">
+            <option [ngValue]="null">— Aucune —</option>
+            <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.nom }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-primary" [disabled]="saving">
+          {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<form class="row g-2 mb-3" (ngSubmit)="loadProducts()">
+  <div class="col-sm">
+    <input class="form-control" placeholder="Rechercher par nom..." [(ngModel)]="search" name="search">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary">Rechercher</button>
+  </div>
+  <div class="col-auto" *ngIf="search">
+    <button type="button" class="btn btn-outline-secondary" (click)="search = ''; loadProducts()">Réinitialiser</button>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Nom</th>
+          <th class="text-end">Prix</th>
+          <th class="text-end">Qté</th>
+          <th>Catégorie</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of produits; trackBy: trackById">
+          <td>{{ p.id }}</td>
+          <td class="fw-semibold">{{ p.nom }}</td>
+          <td class="text-end">{{ p.prix }} DT</td>
+          <td class="text-end">{{ p.qte }}</td>
+          <td>{{ p.categorie?.nom || '—' }}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary me-1" (click)="openEdit(p)">Modifier</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="remove(p)">Supprimer</button>
+          </td>
+        </tr>
+        <tr *ngIf="loading">
+          <td colspan="6" class="text-center py-4">
+            <span class="spinner-border spinner-border-sm"></span> Chargement...
+          </td>
+        </tr>
+        <tr *ngIf="!loading && produits.length === 0">
+          <td colspan="6" class="text-center text-muted py-4">Aucun produit trouvé.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

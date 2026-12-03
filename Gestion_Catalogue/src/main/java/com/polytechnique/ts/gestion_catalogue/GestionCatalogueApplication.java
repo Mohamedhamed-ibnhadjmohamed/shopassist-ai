@@ -1,4 +1,3 @@
-
 package com.polytechnique.ts.gestion_catalogue;
 
 import com.polytechnique.ts.gestion_catalogue.entites.Categorie;
@@ -9,56 +8,41 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
+
+import java.util.List;
 
 @SpringBootApplication
-@ComponentScan(basePackages = {"com.polytechnique.ts.gestion_catalogue", "config", "Rag"})
 public class GestionCatalogueApplication {
 
-   // @Bean
-    CommandLineRunner commandLineRunner(
-            CategorieRepository categorieRepository,
-            ProduitRepository produitRepository) {
-
-        return args -> {
-
-            // Création des catégories
-            Categorie c1 = new Categorie(null, "informatique", null);
-
-            Categorie c2 = Categorie.builder()
-                    .nom("electronique")
-                    .build();
-
-            // Sauvegarde des catégories
-            categorieRepository.save(c1);
-            categorieRepository.save(c2);
-
-            // Création et sauvegarde du premier produit
-            produitRepository.save(
-                    Produit.builder()
-                            .nom("pc")
-                            .qte(10)
-                            .prix(5000)
-                            .categorie(c1)
-                            .build()
-            );
-
-            // Création et sauvegarde du deuxième produit
-            produitRepository.save(
-                    Produit.builder()
-                            .nom("clavier")
-                            .qte(10)
-                            .prix(5000)
-                            .categorie(c2)
-                            .build()
-            );
-        };
+    public static void main(String[] args) {
+        SpringApplication.run(GestionCatalogueApplication.class, args);
     }
 
-    public static void main(String[] args) {
-        SpringApplication.run(
-                GestionCatalogueApplication.class,
-                args
-        );
+    /**
+     * Jeu de données de démonstration, inséré uniquement si la base est vide.
+     * Permet de tester l'agent MCP (prix des produits) sans script SQL externe.
+     */
+    @Bean
+    CommandLineRunner initData(CategorieRepository categorieRepository,
+                               ProduitRepository produitRepository) {
+        return args -> {
+            if (categorieRepository.count() > 0 || produitRepository.count() > 0) {
+                return;
+            }
+
+            Categorie informatique = Categorie.builder().nom("Informatique").build();
+            Categorie audio = Categorie.builder().nom("Audio").build();
+            Categorie accessoires = Categorie.builder().nom("Accessoires").build();
+
+            categorieRepository.saveAll(List.of(informatique, audio, accessoires));
+
+            produitRepository.saveAll(List.of(
+                    Produit.builder().nom("Clavier Mécanique").prix(150).qte(10).categorie(informatique).build(),
+                    Produit.builder().nom("Souris Sans Fil").prix(45).qte(20).categorie(informatique).build(),
+                    Produit.builder().nom("Ecran 27 pouces 4K").prix(850).qte(5).categorie(informatique).build(),
+                    Produit.builder().nom("Casque Audio").prix(120).qte(15).categorie(audio).build(),
+                    Produit.builder().nom("Câble USB-C").prix(25).qte(50).categorie(accessoires).build()
+            ));
+        };
     }
 }

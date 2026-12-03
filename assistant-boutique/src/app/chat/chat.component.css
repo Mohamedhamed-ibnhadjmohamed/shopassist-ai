@@ -1,0 +1,40 @@
+.chat-shell {
+  height: calc(100vh - 190px);
+  min-height: 480px;
+  display: flex;
+}
+
+.chat-shell .card {
+  flex: 1;
+  min-height: 0;
+}
+
+.card-body {
+  min-height: 0;
+}
+
+.msg {
+  max-width: 80%;
+}
+
+.msg > :last-child {
+  margin-bottom: 0;
+}
+
+.msg h1,
+.msg h2,
+.msg h3 {
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+@media (max-width: 576px) {
+  .chat-shell {
+    height: calc(100vh - 230px);
+    min-height: 420px;
+  }
+
+  .msg {
+    max-width: 92%;
+  }
+}

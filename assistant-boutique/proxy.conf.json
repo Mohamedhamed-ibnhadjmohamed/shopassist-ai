@@ -1,10 +1,15 @@
 {
-  "/agent": {
+  "/chat": {
     "target": "http://localhost:8081",
     "secure": false,
     "changeOrigin": true
   },
-  "/chat": {
+  "/naive-rag": {
+    "target": "http://localhost:8081",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/rag-naif": {
     "target": "http://localhost:8081",
     "secure": false,
     "changeOrigin": true
@@ -14,7 +19,7 @@
     "secure": false,
     "changeOrigin": true
   },
-  "/categorie": {
+  "/categorie/**": {
     "target": "http://localhost:8081",
     "secure": false,
     "changeOrigin": true

@@ -1,4 +1,4 @@
-package config;
+package com.polytechnique.ts.gestion_catalogue.config;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
@@ -6,6 +6,10 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Vector Store en mémoire (RAM), partagé par le pipeline d'ingestion
+ * et par le contrôleur RAG.
+ */
 @Configuration
 public class RagConfig {
 

@@ -4,12 +4,17 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ChatService {
-  private readonly baseUrl = '/chat';
-
   constructor(private http: HttpClient) {}
 
+  /** Agent catalogue : outils MCP + mémoire de conversation. */
   ask(message: string): Observable<string> {
     const params = new HttpParams().set('request', message);
-    return this.http.get(this.baseUrl, { params, responseType: 'text' });
+    return this.http.get('/chat', { params, responseType: 'text' });
+  }
+
+  /** RAG documentaire : garantie, livraison, retour, CGV. */
+  askRag(question: string): Observable<string> {
+    const params = new HttpParams().set('question', question);
+    return this.http.get('/naive-rag', { params, responseType: 'text' });
   }
 }

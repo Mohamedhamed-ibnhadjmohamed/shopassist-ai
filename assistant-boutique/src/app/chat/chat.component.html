@@ -1,0 +1,67 @@
+<div class="chat-shell">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <div class="fw-bold">🤖 Assistant Boutique IA</div>
+        <small class="text-white-50">
+          {{ mode === 'agent' ? 'Agent catalogue — outils MCP' : 'Documents & politiques — RAG' }}
+        </small>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Mode de l'assistant">
+          <button type="button" class="btn"
+                  [class.btn-light]="mode === 'agent'"
+                  [class.btn-outline-light]="mode !== 'agent'"
+                  [disabled]="busy"
+                  (click)="setMode('agent')">Catalogue</button>
+          <button type="button" class="btn"
+                  [class.btn-light]="mode === 'rag'"
+                  [class.btn-outline-light]="mode !== 'rag'"
+                  [disabled]="busy"
+                  (click)="setMode('rag')">Documents</button>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-light" [disabled]="busy"
+                (click)="clear()" title="Effacer la conversation">Effacer</button>
+      </div>
+    </div>
+
+    <div #messagesContainer class="card-body d-flex flex-column gap-2 overflow-auto">
+      <div *ngFor="let m of messages"
+           class="msg rounded-3 px-3 py-2"
+           [ngClass]="m.type === 'user' ? 'align-self-end bg-primary text-white' : 'align-self-start bg-body-secondary'">
+        <ng-container *ngIf="m.loading; else content">
+          <span class="spinner-border spinner-border-sm"></span> {{ loadingLabel }}... {{ m.seconds }} s
+        </ng-container>
+        <ng-template #content>
+          <div *ngIf="m.html" [innerHTML]="m.html"></div>
+          <div *ngIf="!m.html">{{ m.text }}</div>
+        </ng-template>
+      </div>
+    </div>
+
+    <div class="card-footer bg-white">
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <button *ngFor="let s of suggestions"
+                type="button"
+                class="btn btn-sm btn-outline-primary rounded-pill"
+                [disabled]="busy"
+                (click)="ask(s)">{{ s }}</button>
+      </div>
+
+      <form class="input-group" (ngSubmit)="ask()">
+        <input class="form-control"
+               [placeholder]="mode === 'agent' ? 'Ex. : quel est le prix du clavier mécanique ?' : 'Ex. : quels sont les frais de livraison pour Sfax ?'"
+               autocomplete="off"
+               [(ngModel)]="input"
+               [disabled]="busy"
+               name="input">
+        <button class="btn btn-primary" [disabled]="busy">Envoyer</button>
+      </form>
+      <div class="form-text mt-1">
+        {{ mode === 'agent'
+            ? 'Endpoint /chat — l’agent peut interroger MySQL via MCP.'
+            : 'Endpoint /naive-rag — réponses limitées aux documents ingérés.' }}
+      </div>
+    </div>
+  </div>
+</div>

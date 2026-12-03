@@ -1,35 +1,30 @@
-<div class="container d-flex flex-column vh-100 py-3" style="max-width: 760px">
-  <div class="card flex-grow-1 shadow-sm">
-
-    <div class="card-header bg-primary text-white fw-bold">&#129302; Assistant Boutique IA</div>
-
-    <div #messagesContainer id="messages" class="card-body d-flex flex-column gap-2 overflow-auto">
-      <div *ngFor="let m of messages"
-           class="msg rounded-3 px-3 py-2"
-           [ngClass]="m.type === 'user' ? 'align-self-end bg-primary text-white' : 'align-self-start bg-body-secondary'">
-        <ng-container *ngIf="m.loading; else content">
-          <span class="spinner-border spinner-border-sm"></span> L'agent réfléchit... {{ m.seconds }} s
-        </ng-container>
-        <ng-template #content>
-          <div *ngIf="m.html" [innerHTML]="m.html"></div>
-          <div *ngIf="!m.html">{{ m.text }}</div>
-        </ng-template>
-      </div>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" routerLink="/assistant">🤖 ShopAssist AI</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Basculer la navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/assistant" routerLinkActive="active">Assistant</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/produits" routerLinkActive="active">Produits</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/categories" routerLinkActive="active">Catégories</a>
+        </li>
+      </ul>
     </div>
-
-    <div class="card-footer bg-white">
-      <div class="d-flex flex-wrap gap-2 mb-2">
-        <button class="btn btn-sm btn-outline-primary rounded-pill" [disabled]="busy" (click)="ask('Quels sont vos produits ?')">Tous les produits</button>
-        <button class="btn btn-sm btn-outline-primary rounded-pill" [disabled]="busy" (click)="ask('Avez-vous des ecrans ?')">Ecrans</button>
-        <button class="btn btn-sm btn-outline-primary rounded-pill" [disabled]="busy" (click)="ask('Quel est le prix moyen de vos articles ?')">Statistiques</button>
-        <button class="btn btn-sm btn-outline-danger rounded-pill" [disabled]="busy" (click)="ask('Quelle est la capitale du Bresil ?')">Anti-hallucination</button>
-      </div>
-
-      <form class="input-group" (ngSubmit)="ask()">
-        <input class="form-control" placeholder="Votre question..." autocomplete="off" [(ngModel)]="input" [disabled]="busy" name="input">
-        <button class="btn btn-primary" [disabled]="busy">Envoyer</button>
-      </form>
-    </div>
-
   </div>
-</div>
+</nav>
+
+<main class="container py-4">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="text-center text-muted small pb-3">
+  ShopAssist AI — Boutique Polytechnique Sousse · {{ annee }}
+</footer>

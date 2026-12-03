@@ -1,5 +1,17 @@
-/* Les seules règles personnalisées (Bootstrap n'a pas de classe équivalente) */
-.msg { max-width: 80%; }
-.msg > :last-child { margin-bottom: 0; }   /* Pas de marge vide en bas des bulles */
-.msg h1, .msg h2, .msg h3 { font-size: 1rem; font-weight: bold; }  /* Titres Markdown discrets */
-.card, #messages { min-height: 0; }        /* Permet à la zone des messages de défiler */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+
+.navbar-brand {
+  letter-spacing: .3px;
+}
+
+.nav-link.active {
+  font-weight: 600;
+}

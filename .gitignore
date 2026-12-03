@@ -1,0 +1,57 @@
+# ============================================================
+# ShopAssist AI - .gitignore global
+# ============================================================
+
+# ---------- Node / Angular ----------
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---------- Java / Maven ----------
+target/
+build/
+*.class
+.mvn/wrapper/maven-wrapper.jar
+
+# ---------- IDE ----------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.settings/
+.project
+.classpath
+.factorypath
+.apt_generated
+.sts4-cache
+.sass-cache/
+
+# ---------- Secrets / configuration locale ----------
+application-local.properties
+application-*.local.properties
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Divers ----------
+*.log
+tmp/

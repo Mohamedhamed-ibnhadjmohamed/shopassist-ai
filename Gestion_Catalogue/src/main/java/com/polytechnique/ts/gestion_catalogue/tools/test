@@ -1,0 +1,49 @@
+@Tool(
+    name = "getCatalogueStatistics",
+    description = "Fournit des statistiques clés sur le catalogue : total, prix moyen, produit le plus cher et le moins cher"
+)
+public Map<String, Object> getCatalogueStatistics() {
+
+    // 1. Récupérer tous les produits
+    List<Produit> produits = produitRepository.findAll();
+
+    // 2. Initialiser la Map de résultats
+    Map<String, Object> statistiques = new HashMap<>();
+
+    // Vérifier si le catalogue est vide
+    if (produits.isEmpty()) {
+        statistiques.put("total", 0);
+        statistiques.put("prixMoyen", 0.0);
+        statistiques.put("produitPlusCher", null);
+        statistiques.put("produitMoinsCher", null);
+        return statistiques;
+    }
+
+    // Calculer le nombre total de produits
+    statistiques.put("total", produits.size());
+
+    // Calculer le prix moyen
+    double prixMoyen = produits.stream()
+            .mapToDouble(Produit::getPrix)
+            .average()
+            .orElse(0.0);
+
+    statistiques.put("prixMoyen", prixMoyen);
+
+    // Trouver le produit le plus cher
+    Produit produitPlusCher = produits.stream()
+            .max(Comparator.comparingDouble(Produit::getPrix))
+            .orElse(null);
+
+    statistiques.put("produitPlusCher", produitPlusCher);
+
+    // Trouver le produit le moins cher
+    Produit produitMoinsCher = produits.stream()
+            .min(Comparator.comparingDouble(Produit::getPrix))
+            .orElse(null);
+
+    statistiques.put("produitMoinsCher", produitMoinsCher);
+
+    // 3. Retourner les statistiques
+    return statistiques;
+}

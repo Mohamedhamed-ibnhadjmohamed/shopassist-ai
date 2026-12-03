@@ -1,5 +1,7 @@
 # 🤖 ShopAssist AI
 
+[![GitHub](https://img.shields.io/badge/GitHub-Mohamedhamed--ibnhadjmohamed%2Fshopassist--ai-181717?logo=github)](https://github.com/Mohamedhamed-ibnhadjmohamed/shopassist-ai)
+
 > **Assistant e-commerce intelligent** pour la gestion d'un catalogue et le support client, développé pour la *Boutique Polytechnique Sousse*.
 
 ShopAssist AI combine un **backend IA** (Spring Boot + Spring AI), un **serveur d'outils MCP** et une **interface de chat Angular**. L'assistant répond aux questions sur les produits, calcule des statistiques du catalogue, crée des produits et répond aux questions documentaires (garantie, livraison, retour, CGV) grâce à un pipeline **RAG**.
@@ -45,6 +47,13 @@ ShopAssist AI combine un **backend IA** (Spring Boot + Spring AI), un **serveur 
 - **Anti-hallucination** : prompts système stricts (réponse « Je ne sais pas » hors catalogue, réponses basées uniquement sur le contexte RAG).
 
 ---
+
+## 📥 Clonage
+
+```bash
+git clone https://github.com/Mohamedhamed-ibnhadjmohamed/shopassist-ai.git
+cd shopassist-ai
+```
 
 ## ✅ Prérequis
 

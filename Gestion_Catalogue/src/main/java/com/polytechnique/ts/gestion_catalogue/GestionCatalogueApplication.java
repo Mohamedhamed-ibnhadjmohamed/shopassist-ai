@@ -37,7 +37,7 @@ public class GestionCatalogueApplication {
             categorieRepository.saveAll(List.of(informatique, audio, accessoires));
 
             produitRepository.saveAll(List.of(
-                    Produit.builder().nom("Clavier Mécanique").prix(150).qte(10).categorie(informatique).build(),
+                    Produit.builder().nom("Clavier Mécanique Logitech").prix(280).qte(10).categorie(informatique).build(),
                     Produit.builder().nom("Souris Sans Fil").prix(45).qte(20).categorie(informatique).build(),
                     Produit.builder().nom("Ecran 27 pouces 4K").prix(850).qte(5).categorie(informatique).build(),
                     Produit.builder().nom("Casque Audio").prix(120).qte(15).categorie(audio).build(),

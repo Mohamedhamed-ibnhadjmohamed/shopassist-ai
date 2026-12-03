@@ -6,9 +6,12 @@ import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Locale;
 
 @RestController
 public class RagController {
@@ -17,7 +20,9 @@ public class RagController {
 
     public RagController(
             VectorStore vectorStore,
-            ChatClient.Builder chatClientBuilder) {
+            ChatClient.Builder chatClientBuilder,
+            @Value("${rag.top-k:5}") int topK,
+            @Value("${rag.similarity-threshold:0.5}") double similarityThreshold) {
 
         this.chatClient = chatClientBuilder
                 .defaultSystem("""
@@ -36,8 +41,8 @@ public class RagController {
                         QuestionAnswerAdvisor.builder(vectorStore)
                                 .searchRequest(
                                         SearchRequest.builder()
-                                                .similarityThreshold(0.5)
-                                                .topK(5)
+                                                .similarityThreshold(similarityThreshold)
+                                                .topK(topK)
                                                 .build()
                                 )
                                 .build(),
@@ -48,6 +53,13 @@ public class RagController {
 
     @GetMapping({"/naive-rag", "/rag-naif"})
     public String ragNaif(@RequestParam String question) {
+
+        // Les salutations ne nécessitent pas de recherche vectorielle.
+        String normalized = question.trim().toLowerCase(Locale.ROOT);
+        if (normalized.matches("^(bonjour|bonsoir|salut|hello|hi|coucou|hey)\\b.*")) {
+            return "Bonjour ! Comment puis-je vous aider ? Je peux répondre à vos questions "
+                    + "sur la garantie, la livraison, les retours et les conditions générales de vente.";
+        }
 
         return chatClient
                 .prompt()

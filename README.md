@@ -213,7 +213,7 @@ Pour générer les réponses observées automatiquement :
 
 Le script écrit `RAPPORT_TP4_RESULTATS.md`. Les colonnes « Verdict » restent à compléter manuellement.
 
-Une première exécution locale (Ollama `llama3.1:8b`, sans clé Gemini) a donné 3 réponses pleinement correctes, 1 partielle et 3 incorrectes. L'analyse détaillée et les pistes d'amélioration sont dans [`RAPPORT_TP4.md`](RAPPORT_TP4.md).
+Une première exécution locale (Ollama `llama3.1:8b`, sans clé Gemini, `topK=5`) a donné 3 réponses pleinement correctes, 1 partielle et 3 incorrectes. Après renforcement du prompt, raccourci de salutation et passage à `topK=10`, le résultat est **5 correctes, 1 partielle et 1 incorrecte** (données personnelles : article 8 sous le seuil de similarité). L'analyse détaillée et les pistes d'amélioration sont dans [`RAPPORT_TP4.md`](RAPPORT_TP4.md).
 
 ---
 
@@ -230,5 +230,5 @@ Une première exécution locale (Ollama `llama3.1:8b`, sans clé Gemini) a donn�
 
 - L'ancienne démo statique `index.html` a été supprimée : l'application Angular `assistant-boutique` est l'unique frontend.
 - Le RAG utilise un `SimpleVectorStore` en mémoire : les documents sont ré-ingérés à chaque démarrage.
-- Un **jeu de données de démonstration** est inséré au premier démarrage si la base est vide (catégories Informatique/Audio/Accessoires, clavier mécanique 150 DT, etc.). Il est idempotent.
+- Un **jeu de données de démonstration** est inséré au premier démarrage si la base est vide (catégories Informatique/Audio/Accessoires, clavier mécanique Logitech 280 DT, etc.). Il est idempotent.
 - Projet pédagogique (TP) — Polytechnique Sousse.

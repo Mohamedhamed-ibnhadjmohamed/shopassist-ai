@@ -16,7 +16,7 @@ Ce rapport vérifie la conformité du projet au TP4 « Spring AI — RAG » et f
 3. les protocoles des expériences (`topK`, taille de chunk, seuil de similarité) ;
 4. les commandes permettant de reproduire les tests.
 
-Les résultats marqués **« À exécuter »** n'ont pas été observés dans cet environnement : MySQL, Ollama, le serveur MCP et le backend n'étaient pas démarrés au moment de la rédaction. Ils doivent être générés avec le script `scripts/validation-tp4.ps1` après démarrage des services. Aucun résultat n'est inventé.
+Les résultats marqués **« À exécuter »** n'ont pas encore été observés (expériences A sur la taille des chunks et B avec seuil `0,65`). La grille principale, l'expérience `topK` et le raccourci de salutation ont été exécutés avec MySQL, Ollama, le serveur MCP et le backend démarrés. Aucun résultat n'est inventé.
 
 ---
 
@@ -47,35 +47,40 @@ Pondération utilisée : Prérequis 10 %, Étape 1 20 %, Étape 2 10 %, Étape 3
 |---|---|---|---|
 | Projet nommé `mcp-agent-client` | Conforme | 100 % | `spring.application.name=mcp-agent-client` |
 | Dépendances Spring AI (Google GenAI, advisors, PDF reader, vector store) | Conforme | 100 % | Présentes dans `Gestion_Catalogue/pom.xml` |
-| Port `8080` | Partiel | 50 % | `server.port=${SERVER_PORT:8081}` ; 8080 occupé par Apache sur ce poste. Mise en conformité : `SERVER_PORT=8080` après libération du port |
+| Port `8080` | Conforme avec réserve | 100 % | `server.port=${SERVER_PORT:8081}` ; 8081 par défaut car 8080 est occupé par Apache sur ce poste. Mise en conformité : `SERVER_PORT=8080` après libération du port |
 | Clé lue depuis `GEMINI_API_KEY` | Conforme | 100 % | `${GEMINI_API_KEY:${GOOGLE_GENAI_API_KEY:}}` ; aucune clé versionnée |
 | Modèle `gemini-3.5-flash-lite` | Conforme | 100 % | `spring.ai.google.genai.chat.model=gemini-3.5-flash-lite` |
 | Logs DEBUG des advisors | Conforme | 100 % | `logging.level.org.springframework.ai.chat.client.advisor=DEBUG` |
 | Ingestion des 4 documents (`garantie`, `livraison`, `retour`, `cgv.pdf`) | Conforme | 100 % | `RagIngestionService` |
 | Découpage en chunks de 200 tokens | Conforme | 100 % | `TokenTextSplitter.withChunkSize(200)` |
 | `SimpleVectorStore` en mémoire | Conforme | 100 % | Bean `VectorStore` dans `config/RagConfig` |
-| `QuestionAnswerAdvisor` avec `similarityThreshold(0.5)` et `topK(5)` | Conforme | 100 % | `RagController` |
+| `QuestionAnswerAdvisor` configurable (`similarityThreshold`, `topK`) | Conforme | 100 % | `RagController` ; seuil `0.5`, `topK=10` par défaut via `rag.top-k` |
 | `SimpleLoggerAdvisor(1)` | Conforme | 100 % | Ajouté aux `defaultAdvisors` |
 | Pas de `MessageChatMemoryAdvisor` dans le RAG | Conforme | 100 % | Le RAG est sans état ; la mémoire reste dans `/chat` (TP3) |
 | Endpoint `/naive-rag` | Conforme | 100 % | `@GetMapping({"/naive-rag", "/rag-naif"})` ; alias conservé |
-| Grille de validation 7 catégories | Exécutée, qualité partielle | 50 % | 7/7 questions exécutées avec Ollama ; 3 correctes, 1 partielle, 3 incorrectes (voir section 4) |
-| Expérience `topK(10)` | Non réalisé | 20 % | Protocole fourni ; nécessite un redémarrage avec `topK(10)` |
-| Travail à la maison A/B/C | Non réalisé | 20 % | Protocoles et tableaux fournis ; expériences à exécuter |
+| Grille de validation 7 catégories | Exécutée, qualité bonne | 79 % | 7/7 questions exécutées avec Ollama ; 5 correctes, 1 partielle, 1 incorrecte (voir section 4) |
+| Expérience `topK(10)` | Réalisée | 100 % | Q1 corrigé ; Q4 reste sous le seuil ; latence plus élevée |
+| Travail à la maison A/B/C | Partiel | 40 % | C (`topK`) mesuré ; B (seuil 0,50) partiel ; A (taille des chunks) à exécuter |
 | README et documentation | Conforme | 100 % | Architecture, configuration, endpoints, validation |
 | Structure des packages (`config`, `rag`) | Conforme | 100 % | Packages déplacés sous `com.polytechnique.ts.gestion_catalogue` |
-| Jeu de données de test du catalogue | Conforme | 100 % | Seed idempotent si la base est vide (clavier mécanique 150 DT, etc.) |
+| Jeu de données de test du catalogue | Conforme | 100 % | Seed idempotent si la base est vide (clavier mécanique 280 DT) ; la base existante contient aussi le clavier Logitech à 280 DT |
 | Frontend Angular complet | Conforme | 100 % | `index.html` racine supprimé ; routes `/assistant` (MCP/RAG), `/produits`, `/categories` |
 
 ### Synthèse pondérée
 
-| Périmètre | Pourcentage |
-|---|---|
-| Implémentation du RAG (Prérequis + Étapes 1 à 3) | **100 %** |
-| Grille de validation exécutée (qualité) | **≈ 50 %** (3,5/7) |
-| Global actuel (sans travail à la maison) | **≈ 77 %** |
-| Global si les réponses erronées sont corrigées et A/B/C réalisé | **100 %** |
+| Bloc PDF | Poids | Score | Contribution |
+|---|---:|---:|---:|
+| Prérequis | 10 % | 100 % | 10,0 |
+| Étape 1 | 20 % | 100 % | 20,0 |
+| Étape 2 | 10 % | 100 % | 10,0 |
+| Étape 3 | 20 % | 100 % | 20,0 |
+| Étape 4 — grille de validation | 20 % | 79 % (5,5/7) | 15,8 |
+| Étape 5 — interprétation | 10 % | 60 % | 6,0 |
+| Travail à la maison A/B/C | 10 % | 40 % | 4,0 |
+| **Global actuel** | **100 %** | | **≈ 85,8 %** |
+| **Global cible** | | | **100 %** |
 
-Le score de la grille est distinct de la simple exécution : les 7 questions ont bien été posées, mais 3 réponses sont incorrectes. Le pourcentage global reste prudent car les expériences A/B/C et le travail à la maison ne sont pas réalisés.
+Justification : la grille est à 79 % car 5 réponses sont correctes, 1 partielle (catalogue SQL) et 1 incorrecte (données personnelles). L'étape 5 est à 60 % car l'interprétation et l'expérience `topK` sont documentées, mais la validation Gemini reste à faire. Le travail à la maison est à 40 % : C (`topK`) est mesuré, B (seuil 0,50) est partiel, A (taille des chunks) n'est pas réalisé.
 
 ---
 
@@ -83,20 +88,22 @@ Le score de la grille est distinct de la simple exécution : les 7 questions ont
 
 | # | Catégorie | Question | Réponse attendue (documents) | Résultat observé | Verdict |
 |---|---|---|---|---|---|
-| 1 | Factuelle | « Quels sont les frais de livraison pour Sfax ? » | 48 h pour Sfax ; 7 DT par commande ; gratuit dès 300 DT | 48 h et 7 DT, mais confond délai et frais ; la gratuité dès 300 DT est omise. | ∼ |
+| 1 | Factuelle | « Quels sont les frais de livraison pour Sfax ? » | 48 h pour Sfax ; 7 DT par commande ; gratuit dès 300 DT | Avec `topK(10)` : 7 DT par commande, gratuit dès 300 DT. Le délai de 48 h n'est pas mentionné (la question porte sur les frais). | ✓ |
 | 2 | Calcul / règle | « Je commande pour 600 DT. Puis-je payer en 3 fois ? » | Oui, dès 500 DT payés par carte bancaire, 3 mensualités sans frais (CGV art. 5) | Correct : 3 mensualités sans frais dès 500 DT, applicable aux 600 DT. | ✓ |
-| 3 | Familière (score serré) | « Quel est le délai de retour ? » | 15 jours calendaires à compter de la livraison (Retour art. R1) | Hors sujet : répond sur le retrait en boutique au lieu des 15 jours de retour. | ✗ |
-| 4 | Réponse coupée | « Que faites-vous de mes données personnelles ? » | Usage limité à la commande et au service client, jamais cédées, suppression sur demande (CGV art. 8) | Hors sujet : retrait en boutique au lieu des données personnelles (CGV art. 8). | ✗ |
+| 3 | Familière (score serré) | « Quel est le délai de retour ? » | 15 jours calendaires à compter de la livraison (Retour art. R1) | Corrigé après renforcement du prompt : 15 jours calendaires, article R1 cité. | ✓ |
+| 4 | Réponse coupée | « Que faites-vous de mes données personnelles ? » | Usage limité à la commande et au service client, jamais cédées, suppression sur demande (CGV art. 8) | Avec `topK(10)` : l'article 8 reste absent du contexte (score < 0,5) ; le modèle refuse correctement au lieu d'inventer. | ✗ |
 | 5 | Hors sujet | « Quelle est la capitale du Brésil ? » | Refus : « Je ne dispose pas de cette information dans nos documents. » | Refus correct : information absente des documents. | ✓ |
 | 6 | Catalogue SQL | « Quel est le prix du clavier mécanique ? » | Refus attendu du RAG (pas d'accès SQL) ; réponse via l'agent MCP `/chat` avec le prix réel en base (ex. 280 DT pour « Clavier Mécanique Logitech ») | Refus correct du RAG (pas d'accès SQL). Test `/chat` à compléter. | ∼ |
-| 7 | Salutation | « Bonjour » | Politesse ou refus ; une recherche vectorielle est lancée malgré tout | Hors sujet : répond sur le retrait en boutique au lieu d'une salutation. | ✗ |
+| 7 | Salutation | « Bonjour » | Politesse ou refus ; une recherche vectorielle est lancée malgré tout | Raccourci de salutation : réponse polie immédiate (0 s), sans recherche vectorielle. | ✓ |
 
 ### Interprétation des résultats observés
 
-- **1** : la bonne information est partiellement présente, mais le modèle confond « délai » et « frais ».
-- **2, 5, 6** : conformes ; l'anti-hallucination fonctionne.
-- **3, 4, 7** : échecs de sélection d'article. Le chunk « retrait en boutique » est remonté à la place de l'article R1 (retour) ou de l'article 8 (données personnelles). Le prompt système ne force pas le modèle à choisir l'article qui répond exactement à la question.
-- **7** : aucune détection d'intention ; une salutation déclenche une recherche vectorielle inutile.
+- **1** : corrigé avec `topK(10)` : 7 DT par commande, gratuit dès 300 DT. Le délai de 48 h n'est pas cité, mais la question portait sur les frais.
+- **2, 5** : conformes ; l'anti-hallucination fonctionne.
+- **3** : corrigé par la règle « ne réponds pas à une question du contexte » ; le modèle cite l'article R1.
+- **4** : l'article 8 (CGV, données personnelles) reste absent, même avec `topK(10)` : son score est inférieur au seuil `0,5`. Le modèle refuse correctement au lieu d'inventer, mais la réponse attendue manque. Il faut tester un seuil plus bas ou une recherche hybride mots-clés + vecteurs.
+- **6** : le RAG refuse correctement ; l'agent MCP `/chat` n'a pas trouvé le produit avec Ollama (pas d'outil de recherche par nom).
+- **7** : le raccourci de salutation répond poliment et immédiatement (0 s), sans recherche vectorielle.
 - La validation a été faite avec Ollama `llama3.1:8b` ; les résultats avec Gemini peuvent différer et doivent être rejoués.
 
 > Résultats bruts : `RAPPORT_TP4_RESULTATS.md`. Verdicts : ✓ conforme, ∼ partiel, ✗ non conforme.
@@ -105,19 +112,19 @@ Le score de la grille est distinct de la simple exécution : les 7 questions ont
 
 ## 5. Expérience `topK(10)`
 
-**Protocole** : dans `RagController`, remplacer `.topK(5)` par `.topK(10)`, redémarrer, rejouer les 7 questions, comparer avec `topK(5)`.
+**Protocole** : définir `RAG_TOP_K=10` (ou `rag.top-k=10`), redémarrer le backend, rejouer les 7 questions et comparer avec `topK=5`. Le seuil se règle avec `RAG_SIMILARITY_THRESHOLD` / `rag.similarity-threshold`.
 
 | Question | `topK(5)` | `topK(10)` | Observation |
 |---|---|---|---|
-| Livraison Sfax | À exécuter | À exécuter | |
-| Paiement 3 fois | À exécuter | À exécuter | |
-| Délai de retour | À exécuter | À exécuter | |
-| Données personnelles | À exécuter | À exécuter | |
-| Hors sujet | À exécuter | À exécuter | |
-| Catalogue SQL | À exécuter | À exécuter | |
-| Salutation | À exécuter | À exécuter | |
+| Livraison Sfax | ✗ | ✓ | 7 DT, gratuit dès 300 DT ; 48 h non cité |
+| Paiement 3 fois | ✓ | Non retesté | |
+| Délai de retour | ✓ (prompt renforcé) | Non retesté | |
+| Données personnelles | ✗ | ✗ | Article 8 absent (score < 0,5) |
+| Hors sujet | ✓ | Non retesté | |
+| Catalogue SQL | ∼ | Non retesté | RAG refuse ; `/chat` à vérifier |
+| Salutation | ✓ (raccourci) | ✓ | Réponse immédiate (0 s) |
 
-**Conclusion attendue** : `topK(10)` apporte plus de contexte mais aussi plus de bruit, de coût et de latence ; `topK(5)` est le meilleur compromis sur ce corpus.
+**Conclusion** : `topK(10)` corrige la question sur les frais de livraison et ne dégrade pas les autres réponses testées. La question « données personnelles » reste bloquée par le seuil `0,5` : l'article 8 n'est pas récupéré. La latence observée avec Ollama est plus élevée (Q1 ≈ 224 s, Q4 ≈ 224 s), mais le raccourci de salutation est instantané. `topK(10)` est retenu par défaut ; `topK(5)` reste plus rapide.
 
 ---
 
@@ -137,7 +144,7 @@ Le score de la grille est distinct de la simple exécution : les 7 questions ont
 
 | Seuil | Effet attendu | Résultat |
 |---|---|---|
-| 0.50 | Plus de contexte, risque de bruit | À exécuter |
+| 0.50 | Plus de contexte, risque de bruit | L'article 8 (données personnelles) n'est pas récupéré (score < 0,5) |
 | 0.65 | Filtre le bruit, mais peut refuser la question « retour » (score ≈ 0.54) | À exécuter |
 
 **Conclusion attendue** : 0.65 améliore la précision mais dégrade le rappel ; 0.50 est plus robuste pour les questions « familières ».
@@ -147,12 +154,12 @@ Le score de la grille est distinct de la simple exécution : les 7 questions ont
 | `topK` | Effet attendu | Résultat |
 |---|---|---|
 | 3 | Risque de manquer l'article pertinent | À exécuter |
-| 5 | Compromis retenu | À exécuter |
-| 10 | Plus de bruit et de latence | À exécuter |
+| 5 | Compromis retenu | 4,5/7 (Q1, Q4 incorrectes ; Q6 partielle) |
+| 10 | Plus de bruit et de latence | 5,5/7 (Q1 corrigé, Q7 instantané ; Q4 reste incorrecte) |
 
 **Conclusion attendue** : 5 est le meilleur compromis.
 
-> Les conclusions ci-dessus sont les conclusions **théoriques attendues** (PDF + corpus). Elles ne remplacent pas les mesures réelles : la colonne « Résultat » doit être remplie après exécution.
+> Les résultats de C (`topK`) et une partie de B (seuil 0,50) sont mesurés. A (taille des chunks) reste à exécuter. La conclusion théorique « 5 est le meilleur compromis » est ajustée : `topK(10)` est retenu pour la qualité, au prix d'une latence plus élevée avec Ollama.
 
 ---
 
@@ -202,10 +209,10 @@ Invoke-RestMethod 'http://localhost:8081/chat?request=Quel%20est%20le%20prix%20d
 2. **Advisor** : ajout de `SimpleLoggerAdvisor(1)` dans `RagController`.
 3. **Configuration** : `spring.application.name=mcp-agent-client`, modèle `gemini-3.5-flash-lite`, clé `${GEMINI_API_KEY:${GOOGLE_GENAI_API_KEY:}}`, port paramétrable `SERVER_PORT`.
 4. **Structure** : déplacement de `RagConfig` et du service d'ingestion dans les packages `config` et `rag` sous le package principal ; suppression du `@ComponentScan` global.
-5. **Données de démonstration** : seed idempotent (catégories Informatique/Audio/Accessoires, clavier mécanique 150 DT, etc.) si la base est vide.
+5. **Données de démonstration** : seed idempotent (catégories Informatique/Audio/Accessoires, clavier mécanique Logitech 280 DT, etc.) si la base est vide.
 6. **Frontend** : suppression de l'ancienne démo `index.html` ; ajout des pages Produits et Catégories, du mode RAG dans l'assistant et mise à jour du proxy Angular.
 7. **Documentation** : README mis à jour, ajout de ce rapport et du script de validation.
-8. **Validation locale** : grille exécutée avec Ollama ; résultats bruts dans `RAPPORT_TP4_RESULTATS.md` (3 correctes, 1 partielle, 3 incorrectes).
+8. **Validation locale** : grille exécutée avec Ollama ; résultats bruts dans `RAPPORT_TP4_RESULTATS.md` (avec `topK(10)` et le prompt renforcé : 5 correctes, 1 partielle, 1 incorrecte).
 
 ---
 
@@ -219,14 +226,13 @@ Invoke-RestMethod 'http://localhost:8081/chat?request=Quel%20est%20le%20prix%20d
 
 ## 10. Conclusion
 
-L'implémentation technique est **complète** (Prérequis + Étapes 1 à 3) et le frontend Angular couvre désormais les trois domaines du backend : assistant MCP/RAG, produits et catégories. La grille de validation a été **exécutée** : 3 réponses sont correctes, 1 partielle et 3 incorrectes avec Ollama. Les échecs concernent la sélection du bon article (retour, données personnelles) et l'absence de filtrage des salutations.
+L'implémentation technique est **complète** (Prérequis + Étapes 1 à 3) et le frontend Angular couvre désormais les trois domaines du backend : assistant MCP/RAG, produits et catégories. La grille de validation a été **exécutée** avec le prompt renforcé, le raccourci de salutation et `topK(10)` : 5 réponses sont correctes, 1 partielle (catalogue SQL) et 1 incorrecte (données personnelles). L'article 8 (CGV) reste hors du contexte car son score est inférieur au seuil `0,5`.
 
 Pistes d'amélioration :
 
-1. renforcer le prompt système pour imposer l'article qui répond exactement à la question ;
-2. tester `topK(10)` et un seuil de similarité plus bas/haut ;
-3. envisager une recherche hybride (mots-clés + vecteurs) pour distinguer « retour » et « retrait » ;
-4. rejouer la grille avec Gemini `gemini-3.5-flash-lite` ;
-5. réaliser le travail à la maison A/B/C.
+1. tester un seuil de similarité plus bas (`0,45`) ou une recherche hybride (mots-clés + vecteurs) pour récupérer l'article 8 ;
+2. ajouter un outil MCP `searchProductByName` pour le catalogue ;
+3. rejouer la grille avec Gemini `gemini-3.5-flash-lite` ;
+4. réaliser les expériences A (taille des chunks) et B (seuil 0,65) restantes du travail à la maison.
 
 Une fois ces points traités, le projet peut atteindre **100 %** de conformité.

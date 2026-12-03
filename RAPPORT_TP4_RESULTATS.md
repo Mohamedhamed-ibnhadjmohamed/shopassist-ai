@@ -15,3 +15,22 @@ Généré le 2026-12-03 20:15:16 contre `http://localhost:8081/naive-rag`.
 > `Statut = OK` signifie uniquement qu'une réponse HTTP a été reçue ; la pertinence sémantique est évaluée dans `RAPPORT_TP4.md` §4.
 >
 > Verdicts détaillés : voir `RAPPORT_TP4.md` §4 (✓ conforme, ∼ partiel, ✗ non conforme). Le test `/chat` du prix clavier a renvoyé « produit non trouvé » avec Ollama ; l'agent MCP doit être amélioré (outil de recherche par nom).
+
+### Re-test après renforcement du prompt (Ollama, topK=5)
+
+| # | Question | Réponse observée (résumé) | Verdict |
+|---|---|---|---|
+| 1 | Quels sont les frais de livraison pour Sfax ? | « Les frais de livraison pour Sfax sont de 48 heures » ; 7 DT et gratuité dès 300 DT omis. | ✗ |
+| 3 | Quel est le délai de retour ? | 15 jours calendaires à compter de la date de livraison ; article R1 cité. | ✓ |
+| 4 | Que faites-vous de mes données personnelles ? | Réponse sur le retrait en boutique ; l'article 8 (CGV) n'est pas dans le top 5. | ✗ |
+| 7 | Bonjour | « Bonjour ! Puis-je retirer ma commande en boutique ?… » | ✗ (avant raccourci de salutation) |
+
+### Re-test `topK=10` (prompt renforcé + raccourci de salutation)
+
+| # | Question | Réponse observée (résumé) | Verdict |
+|---|---|---|---|
+| 1 | Quels sont les frais de livraison pour Sfax ? | 7 DT par commande ; gratuit dès 300 DT ; délai de 48 h non cité. | ✓ |
+| 4 | Que faites-vous de mes données personnelles ? | « Je ne dispose pas de cette information dans nos documents. » L'article 8 reste absent du contexte (score < 0,5). | ✗ |
+| 7 | Bonjour | « Bonjour ! Comment puis-je vous aider ?… » Réponse immédiate (0 s). | ✓ |
+
+> Les expériences A (taille des chunks) et B (seuil 0,65) restent à exécuter ; elles sont décrites dans `RAPPORT_TP4.md` §6.

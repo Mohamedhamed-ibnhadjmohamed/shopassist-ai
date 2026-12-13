@@ -2,10 +2,10 @@
 package com.polytechnique.ts.gestion_catalogue.services;
 
 import com.polytechnique.ts.gestion_catalogue.entites.Categorie;
-import com.polytechnique.ts.gestion_catalogue.entites.Produit;
 import com.polytechnique.ts.gestion_catalogue.repositories.CategorieRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -24,16 +24,13 @@ public class ServiceCategorie implements IServiceCategorie {
         return categorieRepository.save(categorie);
     }
     @Override
+    @Transactional
     public void supprimerCategorie(Long id) {
-        Categorie c = categorieRepository.findById(id).orElse(null);
-        if(c!=null){
-            for (Produit p:c.getProduits()){
-                p.setCategorie(null);
-            }
+        // La relation Categorie -> Produit est en cascade : supprimer la categorie
+        // supprime aussi ses produits (comportement annonce dans l'interface).
+        if (categorieRepository.existsById(id)) {
+            categorieRepository.deleteById(id);
         }
-
-        categorieRepository.deleteById(id);
-
     }
     @Override
     public Categorie getCategorie(Long id) {

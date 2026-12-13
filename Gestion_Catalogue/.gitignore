@@ -1,5 +1,8 @@
 HELP.md
 target/
+# Secrets locaux (clé API Gemini)
+application-local.properties
+**/application-local.properties
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

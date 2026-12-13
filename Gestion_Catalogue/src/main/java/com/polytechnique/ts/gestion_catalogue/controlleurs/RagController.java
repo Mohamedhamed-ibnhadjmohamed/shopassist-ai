@@ -1,53 +1,52 @@
-
 package com.polytechnique.ts.gestion_catalogue.controlleurs;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
-import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
-import org.springframework.ai.vectorstore.SearchRequest;
-import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Arrays;
 import java.util.Locale;
 
+/**
+ * Assistant RAG documentaire.
+ *
+ * Le RAG a été déplacé dans le serveur MCP dédié {@code mcp-rag-verver} (port 9091).
+ * Ce contrôleur ne fait donc plus d'ingestion locale : il expose uniquement l'outil
+ * MCP {@code searchKnowledgeBase} au modèle de chat.
+ */
 @RestController
 public class RagController {
 
+    /** Nom de l'outil MCP exposé par le serveur mcp-rag-verver. */
+    private static final String KNOWLEDGE_TOOL_NAME = "searchKnowledgeBase";
+
     private final ChatClient chatClient;
 
-    public RagController(
-            VectorStore vectorStore,
-            ChatClient.Builder chatClientBuilder,
-            @Value("${rag.top-k:5}") int topK,
-            @Value("${rag.similarity-threshold:0.5}") double similarityThreshold) {
+    public RagController(ChatClient.Builder chatClientBuilder,
+                         SyncMcpToolCallbackProvider mcpToolCallbackProvider) {
+
+        ToolCallback[] knowledgeCallbacks = Arrays.stream(mcpToolCallbackProvider.getToolCallbacks())
+                .filter(callback -> KNOWLEDGE_TOOL_NAME.equals(callback.getToolDefinition().name()))
+                .toArray(ToolCallback[]::new);
 
         this.chatClient = chatClientBuilder
                 .defaultSystem("""
-                        Tu es l’assistant du service client de la boutique Polytechnique Sousse.
+                        Tu es l'assistant du service client de la boutique Polytechnique Sousse.
 
                         Règles :
-                        1. Réponds uniquement à la question posée par l’utilisateur.
-                        2. Utilise UNIQUEMENT les informations du contexte fourni.
-                        3. Le contexte contient des articles et des FAQ. Ne réponds jamais à une question qui figure dans le contexte : ignore ces questions et réponds à celle de l’utilisateur.
-                        4. Distingue clairement les délais (heures/jours) des frais (DT).
-                        5. Si l’information n’est pas dans le contexte, réponds exactement :
+                        1. Réponds uniquement à la question posée par l'utilisateur.
+                        2. Utilise UNIQUEMENT les informations retournées par l'outil searchKnowledgeBase.
+                        3. Distingue clairement les délais (heures/jours) des frais (DT).
+                        4. Si l'information n'est pas dans les documents, réponds exactement :
                            "Je ne dispose pas de cette information dans nos documents."
-                        6. Cite l’article ou la section utilisée quand c’est possible. Sois concis.
+                        5. Cite l'article ou la section utilisée quand c'est possible. Sois concis.
                         """)
-                .defaultAdvisors(
-                        QuestionAnswerAdvisor.builder(vectorStore)
-                                .searchRequest(
-                                        SearchRequest.builder()
-                                                .similarityThreshold(similarityThreshold)
-                                                .topK(topK)
-                                                .build()
-                                )
-                                .build(),
-                        new SimpleLoggerAdvisor(1)
-                )
+                .defaultTools((Object[]) knowledgeCallbacks)
+                .defaultAdvisors(new SimpleLoggerAdvisor(1))
                 .build();
     }
 

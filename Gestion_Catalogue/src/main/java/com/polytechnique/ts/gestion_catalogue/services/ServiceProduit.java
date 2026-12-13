@@ -37,6 +37,7 @@ public class ServiceProduit implements IServiceProduit{
             pp.setNom(p.getNom());
             pp.setQte(p.getQte());
             pp.setPrix(p.getPrix());
+            pp.setCategorie(p.getCategorie());
             produitRepository.save(pp);
         }
 

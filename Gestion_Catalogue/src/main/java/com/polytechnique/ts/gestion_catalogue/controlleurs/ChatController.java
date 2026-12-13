@@ -1,6 +1,5 @@
 package com.polytechnique.ts.gestion_catalogue.controlleurs;
 
-import com.polytechnique.ts.gestion_catalogue.tools.ProductTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -16,24 +15,30 @@ public class ChatController {
     public ChatController(ChatClient.Builder chatClient, ChatMemory chatMemory, SyncMcpToolCallbackProvider productTools){
 
         this.chatClient= chatClient
-                .defaultAdvisors(a->a.advisors(
-                        MessageChatMemoryAdvisor.builder(chatMemory).build())
-                        .param(ChatMemory.CONVERSATION_ID,"default"))
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .defaultTools(productTools)
                 .defaultSystem("""
-                            Tu es un assistant e-commerce d'elite pour la boutique Polytechnique Sousse. Regles strictes que tu dois imperativement respecter :
-                            - Reponds UNIQUEMENT aux questions relatives aux produits du catalogue .
-                            - Utilise SYSTEMATIQUEMENT tes outils pour verifier les prix et disponibilites .
-                            - Si la question concerne un autre sujet , reponds exactement 'Je ne sais pas '
-                            - Ne divulgue jamais de fausses informations inventees .
+                                Tu es l’ assistant du service client de la boutique Polytechnique Sousse .
+                                Tu disposes de deux familles d’outils distants :
+                                1. Les outils PRODUITS ( getProducts , getProduct , getCatalogueStatistics , createProduct ) : prix , stock et categorie des produits du catalogue .
+                                2. L’outil DOCUMENTS ( searchKnowledgeBase ) : regles de la boutique ( retours , remboursements , livraison , garantie , moyens de
+                                paiement ).
+                                Regles :
+                                - Si la question necessite plusieurs informations , appelle plusieurs outils avant de repondre .
+                                - Pour une salutation ou une question de politesse , reponds directement sans outil .
+                                - Si aucun outil ne fournit l’information , reponds : "Je ne sais pas "
+                                - Ne donne jamais d’ informations inventees .
                             """)
                 .build();
     }
 
     @GetMapping("/chat")
-    public String chat(@RequestParam String request){
+    public String chat(@RequestParam String request,
+                       @RequestParam(required = false, defaultValue = "default") String conversationId){
+        String id = conversationId.isBlank() ? "default" : conversationId.trim();
         return chatClient.prompt()
                 .user(request)
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, id))
                 .call()
                 .content();
     }

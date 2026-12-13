@@ -1,4 +1,4 @@
-package com.polytechnique.ts.gestion_catalogue.rag;
+package com.polytechnique.ts.mcpragverver.rag;
 
 import jakarta.annotation.PostConstruct;
 import lombok.AllArgsConstructor;

@@ -7,8 +7,10 @@ export class ChatService {
   constructor(private http: HttpClient) {}
 
   /** Agent catalogue : outils MCP + mémoire de conversation. */
-  ask(message: string): Observable<string> {
-    const params = new HttpParams().set('request', message);
+  ask(message: string, conversationId: string): Observable<string> {
+    const params = new HttpParams()
+      .set('request', message)
+      .set('conversationId', conversationId);
     return this.http.get('/chat', { params, responseType: 'text' });
   }
 

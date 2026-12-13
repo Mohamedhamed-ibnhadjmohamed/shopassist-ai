@@ -1,4 +1,4 @@
-package com.polytechnique.ts.gestion_catalogue.config;
+package com.polytechnique.ts.mcpragverver.config;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.SimpleVectorStore;

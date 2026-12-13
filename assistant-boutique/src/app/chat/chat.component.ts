@@ -30,6 +30,9 @@ export class ChatComponent {
   input = '';
   busy = false;
 
+  /** Identifiant de conversation envoyé au backend (mémoire par utilisateur). */
+  private conversationId = this.newConversationId();
+
   private readonly greetings: Record<ChatMode, string> = {
     agent: 'Bonjour ! Je suis l’agent catalogue. Je peux lister les produits, donner un prix, calculer des statistiques ou créer un produit.',
     rag: 'Bonjour ! Je réponds aux questions sur la garantie, la livraison, les retours et les conditions générales de vente.'
@@ -75,6 +78,7 @@ export class ChatComponent {
   clear(): void {
     if (this.busy) return;
     this.histories[this.mode] = [{ type: 'bot', text: this.greetings[this.mode] }];
+    this.conversationId = this.newConversationId();
     this.scrollToBottom();
   }
 
@@ -96,7 +100,7 @@ export class ChatComponent {
     }, 1000);
 
     const request = this.mode === 'agent'
-      ? this.chatService.ask(question)
+      ? this.chatService.ask(question, this.conversationId)
       : this.chatService.askRag(question);
 
     request.subscribe({
@@ -119,6 +123,13 @@ export class ChatComponent {
         this.scrollToBottom();
       }
     });
+  }
+
+  private newConversationId(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return 'conv-' + Date.now() + '-' + Math.random().toString(36).slice(2);
   }
 
   private errorMessage(err: any): string {
